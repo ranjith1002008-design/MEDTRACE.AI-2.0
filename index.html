@@ -1,0 +1,82 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<title>MedTrace AI</title>
+<meta name="claude:search" content="Demo health record website with a beating 3D heart, a voice assistant in six languages, patient intake, a door that opens to a library of past records, and first-aid cards.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<style>
+:root{--h:192;--bg:hsl(var(--h) 45% 95%);--card:#fff;--ink:#0b2233;--acc:#00766f;color-scheme:light}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:hsl(var(--h) 55% 9%);--card:hsl(var(--h) 40% 15%);--ink:#eaf7f8;--acc:#35d6c6;color-scheme:dark}}
+:root[data-theme=dark]{--bg:hsl(var(--h) 55% 9%);--card:hsl(var(--h) 40% 15%);--ink:#eaf7f8;--acc:#35d6c6;color-scheme:dark}
+@property --h{syntax:'<number>';inherits:true;initial-value:192}
+:root{box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0);transition:--h 1.2s}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 80% 0,hsl(var(--h) 80% 50%/.28),transparent 60%),var(--bg);min-height:100vh;color:var(--ink);font:16px/1.5 system-ui,"Noto Sans",sans-serif}
+nav{display:flex;gap:8px;flex-wrap:wrap;padding:14px;justify-content:center}
+button,select,input{font:inherit;color:var(--ink);background:var(--card);border:1px solid #7996;border-radius:12px;padding:9px 14px}
+button{cursor:pointer;transition:transform .25s}button:hover{transform:translateY(-3px)}.go{background:var(--acc);color:var(--bg);font-weight:700}
+main{max-width:900px;margin:auto;padding:12px 16px 80px}h1{font-size:clamp(2rem,7vw,3.6rem);line-height:1.1;margin:.2em 0}
+.view{display:none}.view.on{display:block;animation:zo .8s cubic-bezier(.2,.8,.2,1)}@keyframes zo{from{opacity:0;transform:scale(1.18)}}
+.box{background:var(--card);border-radius:20px;padding:18px;margin:12px 0}.grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(210px,1fr))}.grid input{width:100%}
+#load{position:fixed;inset:0;z-index:20;background:#061522;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;transition:opacity 1s,transform 1s}
+#load.out{opacity:0;transform:scale(1.6);pointer-events:none}#heart,#heart canvas{width:min(80vw,380px);height:min(80vw,380px)}
+#hist{position:relative;overflow:hidden;border-radius:20px;min-height:480px;perspective:1300px;background:#2b1d14;color:#fff}
+#photo{position:absolute;inset:0;background:center/cover;opacity:.35;animation:drift 14s ease-in-out infinite alternate}@keyframes drift{to{transform:scale(1.12)}}
+.door{position:absolute;top:0;bottom:0;width:50%;z-index:3;background:linear-gradient(90deg,#6b4226,#8a5a36,#6b4226);border:10px solid #4a2c18;transition:transform 1.8s cubic-bezier(.6,0,.2,1)}
+.door.l{left:0;transform-origin:left}.door.r{right:0;transform-origin:right}.door:after{content:"";position:absolute;top:50%;width:16px;height:16px;border-radius:50%;background:#e8c46a;right:14px}.r:after{left:14px}
+.open .l{transform:rotateY(-108deg)}.open .r{transform:rotateY(108deg)}
+#lib{position:relative;padding:18px;transform:translateZ(-350px);opacity:0;transition:1.6s .7s}.open #lib{transform:none;opacity:1}
+.shelf{display:flex;gap:8px;flex-wrap:wrap;align-items:end;border-bottom:12px solid #8a5a36;margin-bottom:14px;min-height:150px}
+.book{writing-mode:vertical-rl;height:140px;width:52px;padding:8px;border:0;color:#fff;background:hsl(var(--c) 55% 34%);border-radius:6px 6px 0 0;overflow:hidden;font-size:.85rem}
+#detail{background:#000b;border-radius:14px;padding:14px}
+.aid{border-left:8px solid #d62839}
+#va{position:fixed;right:14px;bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:10;border-radius:40px}
+#chat{position:fixed;right:10px;left:10px;max-width:420px;margin-left:auto;bottom:calc(74px + env(safe-area-inset-bottom,0px));z-index:10;box-shadow:0 10px 40px #0007}#chat[hidden]{display:none}
+#log{max-height:38vh;overflow:auto}#log p{margin:6px 0}#log .me{text-align:right;color:var(--acc)}#say{width:100%;margin:6px 0}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style><link href="https://fonts.googleapis.com/css2?family=Exo+2:ital,wght@0,300;0,400;0,600;1,300&display=swap" rel="stylesheet"><style>
+:root,:root[data-theme]{--bg:#02030c;--card:#0b1436b3;--ink:#eef3ff;--acc:#8fb2ff;color-scheme:dark}
+html{background:#02030c}body{background:none;font-family:"Exo 2",system-ui,"Noto Sans",sans-serif}
+#bg{position:fixed;inset:0;width:100%;height:100%;z-index:-2;transition:opacity 1s}body:before{content:"";position:fixed;inset:0;z-index:-1;background:radial-gradient(circle at 80% 10%,hsl(var(--h) 85% 55%/.22),transparent 60%);pointer-events:none}
+.box,#chat{backdrop-filter:blur(14px) saturate(170%);-webkit-backdrop-filter:blur(14px) saturate(170%);border:1px solid #ffffff2b;box-shadow:inset 0 1px 1px #fff4,0 16px 40px #0007}
+h1,h2{text-transform:uppercase;font-weight:400}h1 em{text-transform:none;font-weight:300}.scene{min-height:82vh;display:flex;flex-direction:column;justify-content:center;align-items:start;text-shadow:0 2px 16px #000}
+.rip{position:fixed;z-index:30;width:24px;height:24px;margin:-12px;border-radius:50%;border:2px solid #cfe0ff;pointer-events:none;animation:rp .8s ease-out forwards}@keyframes rp{to{transform:scale(9);opacity:0}}
+#login{position:fixed;inset:0;z-index:15;background:#02030cd9;display:grid;place-items:center;padding:16px;transition:opacity .8s,transform .8s}#login.out{opacity:0;transform:scale(1.3);pointer-events:none;visibility:hidden;transition:opacity .8s,transform .8s,visibility 0s .8s}#login input{width:100%;margin:6px 0}
+</style><style>
+main{max-width:1100px}#hist{min-height:600px;background:#ffe6b0}#photo{z-index:0;opacity:.18}#rec{position:relative;transform:scale(1.15);transition:transform 2s .5s cubic-bezier(.2,.8,.2,1)}.open #rec{transform:none}
+.door{background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%22400%22%20height%3D%22600%22%3E%3Cfilter%20id%3D%22f%22%3E%3CfeTurbulence%20type%3D%22fractalNoise%22%20baseFrequency%3D%22.09%20.004%22%20numOctaves%3D%224%22%20seed%3D%224%22/%3E%3CfeColorMatrix%20values%3D%220%200%200%20.5%20.12%20%200%200%200%20.3%20.06%20%200%200%200%20.15%20.02%20%200%200%200%200%201%22/%3E%3C/filter%3E%3Crect%20width%3D%22400%22%20height%3D%22600%22%20filter%3D%22url%28%23f%29%22/%3E%3C/svg%3E") center/cover;border:0;box-shadow:inset 0 0 0 14px #0004,inset 0 0 60px #000b,0 0 30px #000;transition:transform 2.4s cubic-bezier(.65,0,.2,1);backface-visibility:hidden}
+.door:before{content:"";position:absolute;inset:8% 16% ;border:8px ridge #8a5a36;box-shadow:inset 0 0 25px #000a,0 260px 0 -999px #000}
+.door:after{width:12px;height:80px;border-radius:8px;margin-top:-40px;background:linear-gradient(90deg,#8a6a20,#fff1b0,#8a6a20);box-shadow:4px 6px 10px #000a;right:18px}.r:after{left:18px}
+.arc{position:relative;height:600px;overflow:hidden;background:#ECE8E0;color:#141414;border-radius:20px;touch-action:pan-y;user-select:none;cursor:grab}
+.kj{position:absolute;left:2%;right:2%;top:4%;font:800 min(13vw,130px)/1 "Exo 2",sans-serif;text-align:center;color:#40528a26}
+.st{position:absolute;left:50%;top:42%;perspective:none;transform-style:preserve-3d}.arc .st{width:0;height:0}.arc{perspective:1400px;perspective-origin:50% 42%}
+.tp{position:absolute;transform-style:preserve-3d}.sp,.cv{position:absolute;height:var(--H);top:calc(var(--H)/-2);backface-visibility:hidden;border-radius:3px;background:linear-gradient(#f1e7d2 0 24%,var(--c) 24% 82%,#f1e7d2 82%);color:#141414;overflow:hidden}
+.sp{width:calc(var(--H)*.17);left:calc(var(--H)*-.085);transform:translateZ(calc(var(--H)*.263))}.sp span{position:absolute;inset:26% 0 20%;writing-mode:vertical-rl;color:#fff;font-size:calc(var(--H)*.05);margin:auto;width:1.4em;white-space:nowrap;overflow:hidden}
+.cv{width:calc(var(--H)*.527);left:calc(var(--H)*-.263);transform:rotateY(90deg) translateZ(calc(var(--H)*.085));box-shadow:0 34px 60px -30px #140f0a99}
+.cv small{position:absolute;top:7%;left:8%;right:8%;text-align:center;font-weight:600}.cv span{position:absolute;inset:34% 10% 20%;display:flex;align-items:center;justify-content:center;text-align:center;color:#fff;text-transform:uppercase;font-size:calc(var(--H)*.068);line-height:1.1}
+.sp:after,.cv:after{content:"";position:absolute;inset:0;background:#000;opacity:var(--sh)}.cv:after{opacity:var(--cs)}
+.cap{position:absolute;top:74%;left:12%;right:12%;text-align:center;color:#1F3FB0}.cap b{display:block;font-size:clamp(20px,3vw,38px);line-height:1.15}.cap small{color:#141414}
+.arc .ar{position:absolute;top:74%;background:none;border:0;color:#1F3FB0;font-size:26px}.al{left:8px}.ar2{right:8px}
+.rule{position:absolute;left:36px;right:36px;bottom:28px;height:12px;background:repeating-linear-gradient(90deg,#1F3FB0 0 1px,transparent 1px 2.8571%)}.rule i{position:absolute;width:10px;height:10px;margin-left:-5px;background:#1F3FB0;border-radius:50%;transition:left .5s}
+.sheet{position:fixed;inset:0;z-index:25;background:#F3F0EA;color:#141414;display:grid;place-items:center;padding:24px;overflow:auto}.sheet div{max-width:560px}.sheet h2{color:#1F3FB0;font-size:clamp(34px,6vw,70px);line-height:1.05}.sheet p{font:20px/1.55 Georgia,serif}.sheet button:not(.go){color:#141414;background:none}
+#chat{max-height:72vh;overflow:auto}#face{width:72px;display:block;margin:auto}.talk .mouth{animation:mo .28s infinite alternate}@keyframes mo{to{ry:7px}}.eye2{animation:bl 4s infinite;transform-origin:50px 50px}@keyframes bl{96%{transform:scaleY(.1)}}
+#find,#model,#key{width:100%;margin:6px 0}
+</style></head><body>
+<canvas id="bg"></canvas><div id="login"><form class="box" id="lf"><h2>Sign in</h2><input id="em" type="email" placeholder="Email" required><input id="pw" type="password" placeholder="Password" required><p id="lm">Demo: demo@medtrace.test / Demo@1234</p><button type="button" id="fill">Use demo account</button> <button class="go">Sign in</button></form></div>
+<div id="load"><div id="heart"></div><h2>MedTrace AI</h2><p id="pct">Loading your health library</p><button id="skip">Enter</button></div>
+<nav><button data-v="home">Home</button><button data-v="intake">Patient details</button><button data-v="history">History</button><button data-v="aid">First aid</button><select id="lang" aria-label="Language"></select><button id="out">Sign out</button></nav>
+<main>
+<section class="view on" id="home">
+<div class="scene"><h1>Health <em>you can</em><br>See clearly</h1><p>Demo only, not a medical device. All data here is made up.</p><button class="go" data-v="history">Open patient history</button></div>
+<div class="scene"><h1>Connect <em>the</em><br>Evidence</h1><p>Visits, tests and prescriptions in one record room.</p><button data-v="intake">Add patient details</button></div>
+<div class="scene"><h1>Ask <em>in</em><br>Your language</h1><p>தமிழ் or English.</p><button class="go" id="talk">Talk to the assistant</button></div></section>
+<section class="view" id="intake"><h2>Patient details</h2><form id="form" class="box"><div class="grid">
+<label>Name<input name="name" required></label><label>Age<input name="age" type="number" min="0" max="120" required></label>
+<label>Blood group<input name="blood"></label><label>Allergies<input name="allergy"></label><label>Conditions<input name="cond"></label><label>Medicines<input name="meds"></label>
+<label>Emergency contact<input name="contact"></label><label>Photo<input type="file" id="file" accept="image/*"></label></div><p><button class="go">Save patient</button></p></form></section>
+<section class="view" id="history"><h2 id="who">History</h2><p><button class="go" id="door">Open the record room</button></p>
+<div id="hist"><div id="photo"></div><div id="rec"></div><i id="shelf" hidden></i><i id="detail" hidden></i><div class="door l"></div><div class="door r"></div></div>
+<div class="box"><input id="note" placeholder="New visit or symptom"> <button id="add">Add record</button></div></section>
+<section class="view" id="aid"><h2>First aid</h2><p>In an emergency in India, call <a href="tel:108">108</a>. These short notes are for the demo and have not been medically reviewed.</p><div id="cards" hidden></div><input id="find" placeholder="Search: burn, snake, choking"><div id="fashelf"></div></section>
+</main>
+<button id="va" class="go">Voice assistant</button>
+<div id="chat" class="box" hidden><div><button data-l="0">English</button> <button data-l="1">தமிழ்</button> <button data-q="history">History</button> <button data-q="medicines">Medicines</button> <button data-q="allergy">Allergy</button> <button data-q="burn">Burn</button> <button data-q="pain">Pain</button></div><div id="log" aria-live="polite"></div><input id="say" placeholder="Type: history, medicines, allergy, burn, pain"><button id="mic" class="go">Speak</button> <button id="send">Send</button> <button id="stop">Stop voice</button></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="app.js"></script></body></html>
